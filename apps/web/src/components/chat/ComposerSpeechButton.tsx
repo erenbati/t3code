@@ -93,13 +93,40 @@ type SpeechControlsProps = {
   download?: DownloadProgress | undefined;
   onStart(): void;
   onStop(): void;
+  onCancel(): void;
   /** Called when the pointer or focus reaches the idle mic, so the model loads before a press. */
   onPrewarm?: (() => void) | undefined;
 };
 
+export function VoiceInputDiscardButton(props: {
+  onCancel(): void;
+  size: "icon-xs" | "icon-sm" | "icon-sm-pill";
+}) {
+  const gt = useGT();
+  const label = gt`Discard recording`;
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Button
+          type="button"
+          size={props.size}
+          variant="ghost"
+          aria-label={label}
+          onPointerDown={keepFocus}
+          onClick={props.onCancel}
+          className="shrink-0"
+        />
+      }
+      label={label}
+    >
+      <XIcon />
+    </SharedTooltipTrigger>
+  );
+}
+
 /**
- * The one dictation control: a mic that becomes Stop while it records and a spinner while
- * dictation starts or the transcript is on its way. It never moves or grows.
+ * The mic becomes Stop while recording, with a separate action to discard the recording.
+ * A spinner appears while dictation starts or the transcript is on its way.
  */
 function ComposerSpeechButton(props: SpeechControlsProps) {
   const gt = useGT();
@@ -135,41 +162,49 @@ function ComposerSpeechButton(props: SpeechControlsProps) {
   };
 
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          type="button"
+    <>
+      {recording ? (
+        <VoiceInputDiscardButton
           size={props.size === "compact" ? "icon-xs" : "icon-sm"}
-          variant="ghost"
-          aria-label={label}
-          aria-busy={!idle && !recording ? true : undefined}
-          aria-disabled={!idle && !recording ? true : undefined}
-          disabled={idle && props.disabled}
-          onPointerDown={keepFocus}
-          onPointerEnter={idle ? props.onPrewarm : undefined}
-          onFocus={idle ? props.onPrewarm : undefined}
-          onClick={onClick}
-          className="shrink-0"
+          onCancel={props.onCancel}
         />
-      }
-      label={
-        <>
-          <div>
-            {label}
-            {showsShortcut ? ` (${props.shortcutLabel})` : ""}
-          </div>
-          {recording ? <div>{gt`Esc discards the recording`}</div> : null}
-        </>
-      }
-    >
-      {idle ? <MicIcon /> : recording ? <StopGlyph /> : <Spinner aria-hidden size="sm" />}
-    </SharedTooltipTrigger>
+      ) : null}
+      <SharedTooltipTrigger
+        render={
+          <Button
+            type="button"
+            size={props.size === "compact" ? "icon-xs" : "icon-sm"}
+            variant="ghost"
+            aria-label={label}
+            aria-busy={!idle && !recording ? true : undefined}
+            aria-disabled={!idle && !recording ? true : undefined}
+            disabled={idle && props.disabled}
+            onPointerDown={keepFocus}
+            onPointerEnter={idle ? props.onPrewarm : undefined}
+            onFocus={idle ? props.onPrewarm : undefined}
+            onClick={onClick}
+            className="shrink-0"
+          />
+        }
+        label={
+          <>
+            <div>
+              {label}
+              {showsShortcut ? ` (${props.shortcutLabel})` : ""}
+            </div>
+            {recording ? <div>{gt`Esc discards the recording`}</div> : null}
+          </>
+        }
+      >
+        {idle ? <MicIcon /> : recording ? <StopGlyph /> : <Spinner aria-hidden size="sm" />}
+      </SharedTooltipTrigger>
+    </>
   );
 }
 
 /** Every dictation state for one editor: the mic, its error, and Skip while a transcript is cleaned up. */
 export function ComposerSpeechControls(
-  props: SpeechControlsProps & { onCancel(): void; onSkipPostProcessing(): void },
+  props: SpeechControlsProps & { onSkipPostProcessing(): void },
 ) {
   const gt = useGT();
   // With a floating status, ComposerSpeechNotice shows (and clears) the note instead.

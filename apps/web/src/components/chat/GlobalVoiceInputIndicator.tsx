@@ -12,7 +12,12 @@ import {
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Spinner } from "../ui/spinner";
-import { resolveSpeechPresentation, StopGlyph, useQuietNoSpeech } from "./ComposerSpeechButton";
+import {
+  resolveSpeechPresentation,
+  StopGlyph,
+  useQuietNoSpeech,
+  VoiceInputDiscardButton,
+} from "./ComposerSpeechButton";
 import { VoiceInputErrorPill } from "./VoiceInputErrorPill";
 import { VOICE_LEVEL_PILL_METER, VOICE_LEVEL_PILL_SURFACE } from "./VoiceInputPill";
 import { VoiceLevelLine } from "./VoiceLevelLine";
@@ -103,21 +108,24 @@ export function GlobalVoiceInputIndicator({ hidden = false }: { hidden?: boolean
             onDismiss={() => session.cancel()}
           />
         ) : recording ? (
-          <SharedTooltipTrigger
-            render={
-              <Button
-                type="button"
-                size="icon-sm-pill"
-                variant="ghost"
-                aria-label={gt`Stop voice input`}
-                onClick={() => void session.stop()}
-                className="shrink-0"
-              />
-            }
-            label={gt`Stop voice input`}
-          >
-            <StopGlyph />
-          </SharedTooltipTrigger>
+          <>
+            <VoiceInputDiscardButton size="icon-sm-pill" onCancel={() => session.cancel()} />
+            <SharedTooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  size="icon-sm-pill"
+                  variant="ghost"
+                  aria-label={gt`Stop voice input`}
+                  onClick={() => void session.stop()}
+                  className="shrink-0"
+                />
+              }
+              label={gt`Stop voice input`}
+            >
+              <StopGlyph />
+            </SharedTooltipTrigger>
+          </>
         ) : (
           <span
             role="status"

@@ -17,6 +17,7 @@ import {
 
 import { act, render, stubGlobal } from "../../test/render";
 import { GlobalVoiceInputIndicator } from "../components/chat/GlobalVoiceInputIndicator";
+import { ComposerSpeechControls } from "../components/chat/ComposerSpeechButton";
 import { VoiceInputSetup } from "../components/chat/VoiceInputSetup";
 import type { createBrowserVoiceInputPlatform } from "./browserVoiceInput";
 import { useEnvironmentSpeechInput } from "./useEnvironmentSpeechInput";
@@ -274,6 +275,8 @@ function Probe(props: {
   readonly projectName?: string;
   readonly cleanup?: boolean;
   readonly showWizard?: boolean;
+  readonly showControls?: boolean;
+  readonly floatingStatus?: boolean;
   readonly ownerKey?: string;
   readonly persistent?: boolean;
   readonly acceptsAudio?: boolean;
@@ -305,6 +308,18 @@ function Probe(props: {
     mocks.voice = value;
     mocks.renders++;
   });
+  if (props.showControls) {
+    return (
+      <ComposerSpeechControls
+        state={value.state}
+        floatingStatus={props.floatingStatus}
+        onStart={() => void value.start()}
+        onStop={() => void value.stop()}
+        onCancel={() => value.cancel()}
+        onSkipPostProcessing={() => value.skipPostProcessing()}
+      />
+    );
+  }
   return props.showWizard ? (
     <VoiceInputSetup
       {...value.setup}
@@ -422,6 +437,36 @@ it.each([true])(
     expect(mocks.committed).toHaveBeenCalledExactlyOnceWith("dictated", expect.anything());
   },
 );
+
+it.each([false, true])(
+  "discards a recording from the visible controls with floating status %s",
+  async (floatingStatus) => {
+    setup({ destination: "env-a" });
+    await using _screen = await render(<Probe showControls floatingStatus={floatingStatus} />);
+    await act(() => mocks.voice.start());
+    await page.getByRole("button", { name: "Discard recording" }).click();
+    expect(mocks.voice.state.phase).toBe("idle");
+    expect(mocks.transcribeCalls).toEqual([]);
+    expect(mocks.committed).not.toHaveBeenCalled();
+  },
+);
+
+it("discards a recording after navigating away from its draft", async () => {
+  setup({ destination: "env-a" });
+  const view = (ownerKey: string) => (
+    <>
+      <Probe ownerKey={ownerKey} persistent />
+      <GlobalVoiceInputIndicator />
+    </>
+  );
+  await using screen = await render(view("thread-a"));
+  await act(() => mocks.voice.start());
+  await screen.rerender(view("thread-b"));
+  await page.getByRole("button", { name: "Discard recording" }).click();
+  expect(mocks.transcribeCalls).toEqual([]);
+  expect(mocks.committed).not.toHaveBeenCalled();
+  expect(page.getByRole("button", { name: "Stop voice input" }).query()).toBeNull();
+});
 
 it.each([["a stored thread draft keeps recording into it", true, false]])(
   "when the editor switches owner mid-recording, %s",
