@@ -18925,6 +18925,8 @@
   "921adb918d97c345": ["This will reset: ", ["settings"], "."],
   "ca14743711c0ef6a": "Couldn’t restore theme settings",
   "6fe6f36c8f891637": "Days of inactivity before auto-settle",
+  "b848cb399cf4ef6f": "Applying this setting can immediately settle existing threads that have been inactive for the selected number of days.",
+  "e321d312eb7386a8": "Apply",
   "6274c9c302ffafc6": "Sidebar",
   "d3fcfd3978110b84": "Reset project grouping to default",
   "dc07aa37cbf0c321": "Project grouping",

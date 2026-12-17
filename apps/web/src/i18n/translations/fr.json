@@ -19245,6 +19245,8 @@
   "921adb918d97c345": ["Seront réinitialisés : ", ["settings"], "."],
   "ca14743711c0ef6a": "Impossible de restaurer les paramètres du thème",
   "6fe6f36c8f891637": "Jours d’inactivité avant la clôture automatique",
+  "b848cb399cf4ef6f": "Ce réglage peut immédiatement clore les fils existants qui sont inactifs depuis le nombre de jours choisi.",
+  "e321d312eb7386a8": "Appliquer",
   "6274c9c302ffafc6": "Barre latérale",
   "d3fcfd3978110b84": "Réinitialiser le regroupement des projets à la valeur par défaut",
   "dc07aa37cbf0c321": "Regroupement des projets",

@@ -133,8 +133,9 @@ import {
 import { useSearchableSetting } from "./settingsSearch";
 import { nativeLanguageName, SYSTEM_LANGUAGE } from "@t3tools/client-runtime/locales";
 import { SUPPORTED_LOCALES } from "../../i18n/locales";
-import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { AdvancedSettings } from "./AdvancedSettings";
+import { AutoSettleInactiveThreadsControl } from "./AutoSettleInactiveThreadsControl";
+import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
 import { StorageCleanupSections } from "./StorageSettings";
 import { UpdateTrackSwitchDialog } from "./UpdateTrackSwitchDialog";
@@ -2037,11 +2038,13 @@ export function ThreadsSettingsPanel() {
   const gt = useGT();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
+  const [autoSettleEnableOpen, setAutoSettleEnableOpen] = useState(false);
   const navigate = useNavigate();
   const { environment, connectedEnvironments, target, scope } = useSettingsScope();
   const isProjectScope = scope.kind === "project" || scope.kind === "checkout";
   const environmentId = environment?.environmentId ?? null;
   const hasServerTargets = connectedEnvironments.length > 0;
+  const mixedAutoSettle = useScopedSettingsMixed(["sidebarAutoSettleAfterDays"]);
   const mixedResponseStreamingMode = useScopedSettingsMixed(["responseStreamingMode"]);
   const providersByEnvironment = useEnvironmentProviders();
   const serverProviders =
@@ -2237,28 +2240,30 @@ export function ThreadsSettingsPanel() {
             description={gt`Sidebar threads with no activity for this long settle automatically.`}
             resetAction={
               settings.sidebarAutoSettleAfterDays !==
-              DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays ? (
+                DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays || mixedAutoSettle ? (
                 <SettingResetButton
                   ariaLabel={gt`Reset auto-settle to default`}
-                  onClick={() =>
-                    updateSettings({
-                      sidebarAutoSettleAfterDays:
-                        DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays,
-                    })
-                  }
+                  onClick={() => {
+                    if (settings.sidebarAutoSettleAfterDays === null || mixedAutoSettle) {
+                      setAutoSettleEnableOpen(true);
+                    } else {
+                      updateSettings({
+                        sidebarAutoSettleAfterDays:
+                          DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays,
+                      });
+                    }
+                  }}
                 />
               ) : null
             }
             control={
-              <ScopedSwitch
-                settingKeys={["sidebarAutoSettleAfterDays"]}
-                checked={settings.sidebarAutoSettleAfterDays !== null}
-                onCheckedChange={(checked) =>
-                  updateSettings({
-                    sidebarAutoSettleAfterDays: checked ? AUTO_SETTLE_DEFAULT_DAYS : null,
-                  })
-                }
-                aria-label={gt`Auto-settle inactive threads`}
+              <AutoSettleInactiveThreadsControl
+                value={settings.sidebarAutoSettleAfterDays}
+                mixed={mixedAutoSettle}
+                enableOpen={autoSettleEnableOpen}
+                defaultDays={AUTO_SETTLE_DEFAULT_DAYS}
+                onEnableOpenChange={setAutoSettleEnableOpen}
+                onChange={(days) => updateSettings({ sidebarAutoSettleAfterDays: days })}
               />
             }
           />

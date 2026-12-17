@@ -19214,6 +19214,8 @@
   "921adb918d97c345": ["Dadurch wird zurückgesetzt: ", ["settings"], "."],
   "ca14743711c0ef6a": "Design-Einstellungen konnten nicht wiederhergestellt werden",
   "6fe6f36c8f891637": "Tage der Inaktivität bis zum automatischen Erledigen",
+  "b848cb399cf4ef6f": "Beim Anwenden dieser Einstellung können vorhandene Threads, die seit der gewählten Anzahl von Tagen inaktiv sind, sofort als erledigt markiert werden.",
+  "e321d312eb7386a8": "Anwenden",
   "6274c9c302ffafc6": "Seitenleiste",
   "d3fcfd3978110b84": "Projektgruppierung auf Standard zurücksetzen",
   "dc07aa37cbf0c321": "Projektgruppierung",

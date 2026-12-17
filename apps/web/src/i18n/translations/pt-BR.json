@@ -19175,6 +19175,8 @@
   "921adb918d97c345": ["Isto vai redefinir: ", ["settings"], "."],
   "ca14743711c0ef6a": "Não foi possível restaurar as configurações de tema",
   "6fe6f36c8f891637": "Dias de inatividade antes de concluir automaticamente",
+  "b848cb399cf4ef6f": "Aplicar esta configuração pode concluir imediatamente threads existentes que estejam inativas há mais do que o número de dias selecionado.",
+  "e321d312eb7386a8": "Aplicar",
   "6274c9c302ffafc6": "Barra lateral",
   "d3fcfd3978110b84": "Redefinir o agrupamento de projetos para o padrão",
   "dc07aa37cbf0c321": "Agrupamento de projetos",
